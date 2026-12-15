@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Station Sim debug view</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Station Sim <span class="muted">debug view</span></h1>
+      <div id="stats" class="stats"></div>
+    </header>
+    <main>
+      <section class="graph-wrap">
+        <svg id="graph" viewBox="0 0 990 540" role="img" aria-label="Station module graph"></svg>
+      </section>
+      <aside>
+        <section class="panel">
+          <h2>Module</h2>
+          <div id="detail" class="detail"><p class="muted">Click a module to inspect it.</p></div>
+        </section>
+        <section class="panel events-panel">
+          <h2>Events</h2>
+          <ol id="events" class="events"></ol>
+        </section>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

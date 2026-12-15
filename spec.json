@@ -1,0 +1,88 @@
+{
+ "title": "Station Sim: engine and bootstrap milestone (sessions 1 to 4)",
+ "type": ["app"],
+ "goal": "Build a deterministic, server-run space-station simulation in which a scripted operator can bootstrap one station to self-sustaining, as the foundation for a releasable multiplayer game of up to 10 players.",
+ "success": "A baseline scripted operator brings one station to self-sustaining within 12 simulated months on at least 15 of 20 seeds, every replay of the same seed and commands gives an identical state hash, and a world of 100 stations runs under 50 ms per tick.",
+ "users": "For sessions 1 to 4: the project owner, directing and watching through a browser debug view, plus scripted operators sending commands. Later: up to 10 players per fixed-pace match, each in a web browser, connected to one authoritative server.",
+ "must_have": [
+  {
+   "item": "Today: first vertical slice. A station of about 6 modules ticks on the server with power and heat solved, shown live in a browser debug view",
+   "accept": "Run npm run dev and open the printed localhost address: six modules appear as a graph with power and temperature values changing each tick. Click the radiator, then Fail: temperatures of connected modules climb on screen. Change sim.tickSimSeconds in config.json and restart: the simulated clock advances by the new amount each tick. Run npm test: all tests pass."
+  },
+  {
+   "item": "Sessions 1-2: power, heat, air and water networks solved every tick as physical-style flows (voltage, temperature and pressure equalising across links) on integer conserved quantities, with a conservation check",
+   "accept": "Run the conservation test for 100,000 ticks with failures and venting enabled: for energy, each gas and water, the starting total plus logged sources minus logged sinks equals the final total with a difference of exactly 0. In the debug view, open a module to vacuum: its pressure and its neighbours' pressure fall over the following ticks."
+  },
+  {
+   "item": "Sessions 1-2: cascading failures, with every failure recorded in an event log together with its cause",
+   "accept": "Run the coolant-pump scenario: the pump fails, modules overheat and shut down in later ticks. Click any failed module in the debug view: it lists the chain of causes back to the pump, with tick numbers."
+  },
+  {
+   "item": "Sessions 1-2: headcount occupants per module that consume oxygen, water and food, give off carbon dioxide and heat, and supply labour-hours for repairs",
+   "accept": "Run a station with 4 occupants and life support switched off: oxygen pressure falls and carbon dioxide rises until an alarm event is logged. Switch life support on with the loop closed: both levels hold steady for 30 simulated days with no oxygen or water delivered."
+  },
+  {
+   "item": "Session 3: economy with timed contracts as the only income, resupply launches with lead time and cargo limits, and spare parts held in stock",
+   "accept": "Run the economy scenario: completing a contract before its deadline raises cash by the stated payout, and missing it applies the stated penalty. An ordered launch arrives after its lead time carrying no more than its cargo limit. A failed part is repaired only when a matching spare is in stock and labour-hours are available."
+  },
+  {
+   "item": "Session 3: bootstrap milestone. A baseline scripted operator, sending the same commands a player would, takes one station to self-sustaining, and the outcome depends on its choices",
+   "accept": "Run npm run bootstrap over seeds 1 to 20: the baseline operator reaches self-sustaining within 12 simulated months on at least 15 seeds, and the report prints the month reached for each. Run the same seeds with the naive operator that stocks no spares: it fails on at least 15 seeds."
+  },
+  {
+   "item": "Session 4: replay from seed plus command stream, with a state hash",
+   "accept": "Run npm run replay on a recorded 12-month bootstrap run twice: both runs print the same hash at every checkpoint. Change one command in the stream: the hash differs from that tick onward."
+  },
+  {
+   "item": "Session 4: tick budget holds at world scale",
+   "accept": "Run npm run bench with 5 companies of 20 stations each, 100 modules per station and 500 occupants: the report shows the 99th-percentile tick time under 50 ms on this machine, against a 100 ms tick."
+  }
+ ],
+ "nice_to_have": [
+  "Developer-only pause and single-step controls",
+  "History charts for each module's levels",
+  "Export of a run's monthly figures to a CSV file",
+  "Snapshot files so long runs can be resumed partway"
+ ],
+ "out_of_scope": [
+  "Individual rule-based people with needs, task queues, a job picker and pathfinding (later; headcount stands in)",
+  "Rival companies and scripted competitors (later)",
+  "Expansion: a company building a second outpost or more (the large world exists only as a benchmark)",
+  "Scenario language and winnability solver (later)",
+  "Multiplayer lobbies, accounts, reconnects and hosting (later; one local viewer for now)",
+  "Production graphics, art and sound",
+  "Any names, art, scenarios or layouts taken from Earth Orbit Stations; all content is original"
+ ],
+ "constraints": [
+  "Stack: TypeScript on Node 22 throughout, in one npm package with three parts under packages/: sim (pure core, no dependencies), server (Node with WebSocket), client (browser, Vite). They import each other by relative path, because the project drive is exFAT and cannot hold the folder links npm workspaces need. Tests with Vitest",
+  "Time per tick and the other tunables are read from config.json at start-up and validated; a bad file stops the server with a message naming each problem. The sim section (seed, scenario, simulated seconds per tick, physics sub-step, orbit, thresholds) is part of the state hash; the server section (ticks per real second, port, hash interval) is not",
+  "Physics runs in fixed sub-steps (sim.physicsStepSeconds), and a tick must be a whole number of them, so changing time per tick does not change how the networks behave",
+  "The sim core uses no wall clock, no Math.random and no floating-point values in state; it iterates in fixed order and breaks ties by id; all randomness comes from one seeded generator",
+  "Every change to the world enters as a tick-stamped command, identical for a player and a scripted operator",
+  "The server is the only place the simulation runs; browsers send commands and display state",
+  "Matches run at one fixed pace with no pause; a full game fits in 2 to 4 hours",
+  "Module catalogue of about 15 original types with figures in real units, loosely based on published space-station data",
+  "Develops and runs on Windows 11 with the tools already installed (Node 22, npm, git)"
+ ],
+ "assumptions": [
+  {"text": "The defaults in config.json are 600 simulated seconds per tick at 10 ticks per second (a simulated day lasts 14.4 real seconds, a month about 7 minutes, a 3-hour match about 25 months). The owner chose to make these settings rather than fix them, so they can change without touching code.", "from": "inferred", "risk": "low"},
+  {"text": "Self-sustaining means 30 consecutive simulated days with no oxygen or water delivered and contract income at least equal to all costs. Food is still launched and counts as a cost.", "from": "inferred", "risk": "med"},
+  {"text": "The bootstrap target is 12 simulated months (about 86 real minutes at the default pace); the number may be retuned in session 3.", "from": "inferred", "risk": "med"},
+  {"text": "Failures are random but seeded, with the chance rising as a part wears; there are no scripted disaster events yet.", "from": "inferred", "risk": "low"},
+  {"text": "A run can be restored only by replaying its seed and commands; there is no save file or database in this milestone.", "from": "app-data", "risk": "low"},
+  {"text": "The debug view has no sign-in and listens on this computer only.", "from": "app-users", "risk": "low"},
+  {"text": "The project becomes a git repository with a commit at the end of each working step.", "from": "inferred", "risk": "low"}
+ ],
+ "reject_if": [
+  "A failure spreads and neither the debug view nor the event log shows why",
+  "The baseline operator always bootstraps or never can, so spares and resupply choices do not matter"
+ ],
+ "open_risks": [
+  "Events faster than one physics sub-step (60 simulated seconds by default) finish within a single sub-step; the solver limits each transfer so it stays stable, but very fast drama such as a large hull breach is lost",
+  "Tick cost measured on the first slice is about 42 microseconds for 6 modules with two networks; scaled naively to 10,000 modules that is about 70 ms, over the 50 ms budget, so session 4 needs real optimisation (precomputed link constants, flat arrays, possibly one worker per station)",
+  "Balancing the bootstrap so it is neither trivial nor impossible may take longer than session 3",
+  "JavaScript numbers are exact integers only up to about 9 quadrillion; units are chosen to stay well below that, and a test guards it",
+  "The later winnability solver needs many fast runs and may need worker threads or a port of the hot loop",
+  "A 12-month bootstrap at fixed pace is well over an hour of real time, which may be slow for players and may push the pace or target to change"
+ ]
+}

@@ -1,0 +1,138 @@
+:root {
+  color-scheme: dark;
+  --bg: #10141a;
+  --surface: #1a212b;
+  --surface-2: #232c38;
+  --line: #3a4656;
+  --text: #e6ebf1;
+  --muted: #94a2b4;
+  --ok: #57c78a;
+  --warn: #f0b34a;
+  --bad: #f2695f;
+  --power: #f3cf5a;
+  --heat: #f08a5d;
+  --accent: #6fb1ff;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+h1 { margin: 0; font-size: 18px; font-weight: 600; }
+h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.muted { color: var(--muted); font-weight: 400; }
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-variant-numeric: tabular-nums;
+}
+.stats .k { color: var(--muted); margin-right: 6px; }
+.stats .bad { color: var(--bad); font-weight: 600; }
+.stats .ok { color: var(--ok); }
+.stats code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+  padding: 16px;
+}
+@media (max-width: 1000px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+}
+
+.graph-wrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+}
+svg { display: block; width: 100%; height: auto; }
+
+aside { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.detail h3 { margin: 0 0 2px; font-size: 16px; }
+.detail dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 10px 0; font-variant-numeric: tabular-nums; }
+.detail dt { color: var(--muted); }
+.detail dd { margin: 0; text-align: right; }
+.detail p { margin: 0; }
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button.danger { border-color: var(--bad); color: var(--bad); }
+button.fix { border-color: var(--ok); color: var(--ok); }
+
+.events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 340px;
+  overflow-y: auto;
+  font-size: 13px;
+}
+.events li { padding: 5px 0; border-bottom: 1px solid var(--surface-2); }
+.events .when { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.events .kind { font-weight: 600; margin-right: 6px; }
+.events .kind.bad { color: var(--bad); }
+.events .kind.warn { color: var(--warn); }
+.events .kind.ok { color: var(--ok); }
+.events .what { color: var(--muted); display: block; }
+.events .empty { color: var(--muted); border: 0; }
+
+/* graph */
+.link-line { stroke: var(--line); stroke-width: 6; stroke-linecap: round; }
+.link-line.coolant-on { stroke: #3d6f8f; }
+.link-label { font-size: 11px; font-variant-numeric: tabular-nums; }
+.link-label.power { fill: var(--power); }
+.link-label.heat { fill: var(--heat); }
+.link-label-bg { fill: var(--surface); opacity: 0.9; }
+
+.node { cursor: pointer; }
+.node-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.5; }
+.node.state-failed .node-box { stroke: var(--bad); stroke-dasharray: 6 4; }
+.node.state-overheat .node-box { stroke: var(--bad); }
+.node.state-brownout .node-box { stroke: var(--warn); }
+.node.selected .node-box { fill: #2c3848; stroke-width: 3; }
+.node.selected.state-ok .node-box { stroke: var(--accent); }
+.node:focus-visible { outline: none; }
+.node:focus-visible .node-box { stroke-width: 3; }
+.node-name { fill: var(--text); font-size: 13px; font-weight: 600; }
+.node-temp { fill: var(--text); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.node-sub { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.node-status { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; }
+.node-status.ok { fill: var(--ok); }
+.node-status.warn { fill: var(--warn); }
+.node-status.bad { fill: var(--bad); }
+.bar-bg { fill: var(--bg); }
+.bar-fill { fill: var(--power); }

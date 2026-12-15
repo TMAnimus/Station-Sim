@@ -1,0 +1,24 @@
+{
+  "sim": {
+    "seed": 1,
+    "scenario": "starter-station",
+    "tickSimSeconds": 600,
+    "physicsStepSeconds": 60,
+    "orbitPeriodSeconds": 5520,
+    "eclipseSeconds": 2100,
+    "initialTempMilliK": 293150,
+    "overheatRestartMarginMilliK": 10000,
+    "brownoutRestartChargePpm": 200000,
+    "powerRelaxPasses": 4
+  },
+  "server": {
+    "port": 8787,
+    "ticksPerSecond": 10,
+    "hashEveryTicks": 10,
+    "maxCatchUpTicks": 5,
+    "eventLogLimit": 500
+  },
+  "client": {
+    "port": 5173
+  }
+}
