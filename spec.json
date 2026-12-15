@@ -11,7 +11,7 @@
   },
   {
    "item": "Sessions 1-2: station laid out on a limited grid where side-by-side modules link automatically, with power, heat, air and water networks solved every tick as physical-style flows (voltage, temperature and pressure equalising across links) on integer conserved quantities, with a conservation check",
-   "accept": "Load a scenario placed on a grid: a link exists between every pair of modules that share a side and nowhere else, and moving one module to a cell with no neighbours removes all its links. Placing a module outside the grid or on an occupied cell is rejected with an event. Run the conservation test for 100,000 ticks with failures and venting enabled: for energy, each gas and water, the starting total plus logged sources minus logged sinks equals the final total with a difference of exactly 0. In the debug view, open a module to vacuum: its pressure and its neighbours' pressure fall over the following ticks."
+   "accept": "Load a scenario placed on a grid: a link exists between every pair of modules that share a side and nowhere else, and moving one module to a cell with no neighbours removes all its links. Placing a module outside the grid or on an occupied cell is rejected with an event. Cover the last open side of a radiator: it stops shedding heat and an event names the module that blocked it; uncover it and shedding resumes. Run the conservation test for 100,000 ticks with failures and venting enabled: for energy, each gas and water, the starting total plus logged sources minus logged sinks equals the final total with a difference of exactly 0. In the debug view, open a module to vacuum: its pressure and its neighbours' pressure fall over the following ticks."
   },
   {
    "item": "Sessions 1-2: cascading failures, with every failure recorded in an event log together with its cause",
@@ -60,6 +60,7 @@
   "Physics runs in fixed sub-steps (sim.physicsStepSeconds), and a tick must be a whole number of them, so changing time per tick does not change how the networks behave",
   "The sim core uses no wall clock, no Math.random and no floating-point values in state; it iterates in fixed order and breaks ties by id; all randomness comes from one seeded generator",
   "Station layout is a fixed-size grid (EOS-style fitting puzzle, option B). A shared side between two modules is a full connection: it carries every network at once, and the player never places or routes conduits. The solvers work on the graph derived from the grid, so they do not depend on the grid itself",
+  "Solar wings and radiators work only with at least one open side (facing an empty cell or the edge of the grid). With every side covered they produce or shed nothing, and an event says so",
   "Every change to the world enters as a tick-stamped command, identical for a player and a scripted operator",
   "The server is the only place the simulation runs; browsers send commands and display state",
   "Matches run at one fixed pace with no pause; a full game fits in 2 to 4 hours",
@@ -73,6 +74,7 @@
   {"text": "Every module fills exactly one grid cell in this milestone; larger footprints may come later.", "from": "inferred", "risk": "med"},
   {"text": "Every shared side has the same standard ratings (power capacity, heat conduction, coolant and air flow), set once in the catalogue or config.json rather than per link.", "from": "inferred", "risk": "low"},
   {"text": "Because every side carries coolant, pumps no longer drive named links: coolant flows across every link in proportion to the station's working pump capacity.", "from": "inferred", "risk": "med"},
+  {"text": "One open side is enough for full output; more open sides give no bonus. An empty cell inside the grid counts as open, even if surrounded by modules.", "from": "inferred", "risk": "low"},
   {"text": "Grid size is set by the scenario; whether frame space can be bought is decided in session 3 with the economy.", "from": "inferred", "risk": "low"},
   {"text": "Failures are random but seeded, with the chance rising as a part wears; there are no scripted disaster events yet.", "from": "inferred", "risk": "low"},
   {"text": "A run can be restored only by replaying its seed and commands; there is no save file or database in this milestone.", "from": "app-data", "risk": "low"},
@@ -87,7 +89,6 @@
   "Events faster than one physics sub-step (60 simulated seconds by default) finish within a single sub-step; the solver limits each transfer so it stays stable, but very fast drama such as a large hull breach is lost",
   "Tick cost measured on the first slice is about 42 microseconds for 6 modules with two networks; scaled naively to 10,000 modules that is about 70 ms, over the 50 ms budget, so session 4 needs real optimisation (precomputed link constants, flat arrays, possibly one worker per station)",
   "Balancing the bootstrap so it is neither trivial nor impossible may take longer than session 3",
-  "Undecided grid rule: whether solar wings and radiators need a side open to space to work. It would make placement matter more, and is cheap to add once the grid exists",
   "JavaScript numbers are exact integers only up to about 9 quadrillion; units are chosen to stay well below that, and a test guards it",
   "The later winnability solver needs many fast runs and may need worker threads or a port of the hot loop",
   "A 12-month bootstrap at fixed pace is well over an hour of real time, which may be slow for players and may push the pace or target to change"
