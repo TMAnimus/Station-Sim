@@ -1,6 +1,6 @@
 # Station Sim
 
-A deterministic, server-run space-station simulation. The plan, scope and acceptance tests are in [spec.json](spec.json); the original brief is in [basic_idea.md](basic_idea.md).
+A deterministic, server-run space-station simulation. The plan, scope and acceptance tests are in [spec.json](spec.json), and the milestone-by-milestone build plan is in [MILESTONES.md](MILESTONES.md). The original brief is in [basic_idea.md](basic_idea.md).
 
 ## Run it
 
